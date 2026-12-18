@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nano Banana Studio</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+:root{--bg:#121417;--panel:#1b1e23;--panel2:#23272e;--line:#2e333b;--ink:#eceef1;--mute:#9aa1ab;--acc:#ff5a36;--acc2:#ffb199;--ok:#3fc78a;--err:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.app{display:grid;grid-template-columns:380px minmax(0,1fr);height:100vh}
+@media(max-width:900px){.app{grid-template-columns:1fr;height:auto}}
+aside{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:18px 18px 28px}
+main{overflow-y:auto;padding:18px 22px 40px}
+h1{font-size:18px;margin:0 0 2px;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:12px;margin:0 0 16px}
+.sec{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.sec>label,.lbl{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mute);margin-bottom:6px}
+textarea,input[type=text],input[type=password],input[type=number],select{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:14px}
+textarea{resize:vertical;min-height:110px}
+textarea.small{min-height:60px;font-size:13px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px;min-height:36px}
+.btn:hover{border-color:#4a515c}
+.btn.acc{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.btn.acc:hover{filter:brightness(1.08)}
+.btn.big{width:100%;min-height:46px;font-size:15px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.link{background:none;border:0;color:var(--acc2);padding:0;font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:5px 11px;font-size:12px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.drop{border:1.5px dashed #3a404a;border-radius:10px;padding:12px;text-align:center;color:var(--mute);font-size:12px}
+.drop.over{border-color:var(--acc);color:var(--ink)}
+.refs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px}
+.ref{background:var(--panel2);border:1px solid var(--line);border-radius:8px;overflow:hidden;position:relative}
+.ref img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.ref .tag{position:absolute;top:4px;left:4px;background:rgba(0,0,0,.7);border-radius:5px;padding:1px 6px;font-size:11px}
+.ref .x{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.7);border:0;border-radius:50%;width:22px;height:22px;line-height:20px;padding:0}
+.ref select{border:0;border-radius:0;padding:4px 6px;font-size:11px;background:#15181c}
+.hint{color:var(--mute);font-size:12px;margin:6px 0 0}
+.check{display:flex;gap:8px;align-items:center;font-size:13px}
+details summary{cursor:pointer;color:var(--mute);font-size:12px}
+.err{background:#3a1d1f;border:1px solid #6b2a2e;color:#ffc9c9;border-radius:8px;padding:9px 11px;font-size:13px;margin-top:10px;white-space:pre-wrap}
+.cost{display:flex;gap:14px;color:var(--mute);font-size:12px;margin-top:10px}
+.cost b{color:var(--ink)}
+/* main */
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.top h2{font-size:16px;margin:0}
+.tabs{display:flex;gap:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.card .pic{position:relative;background:#0c0d0f;cursor:zoom-in;display:flex;align-items:center;justify-content:center;min-height:160px}
+.card .pic img{width:100%;display:block}
+.card .meta{padding:9px 11px;font-size:12px;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+.card .p{padding:0 11px 8px;font-size:12px;color:#c4c9d0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .acts{display:flex;flex-wrap:wrap;gap:6px;padding:0 11px 11px}
+.card .acts .btn{min-height:30px;padding:4px 9px;font-size:12px}
+.star{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);border:0;border-radius:50%;width:30px;height:30px;color:#fff;font-size:15px}
+.star.on{color:#ffd24a}
+.idn{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.6);border-radius:6px;padding:2px 7px;font-size:11px}
+.pending{aspect-ratio:16/9;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--mute);font-size:12px;background:linear-gradient(100deg,#15171a 30%,#1f232a 50%,#15171a 70%);background-size:300% 100%;animation:sh 1.6s linear infinite}
+@keyframes sh{to{background-position:-150% 0}}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:50px 20px;text-align:center;color:var(--mute)}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:22px 0 10px}
+.bar input{max-width:280px}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(5,6,8,.92);z-index:50;display:none}
+.modal.on{display:grid;grid-template-columns:minmax(0,1fr) 340px}
+@media(max-width:900px){.modal.on{grid-template-columns:1fr;overflow:auto}}
+.stage{overflow:auto;display:flex;align-items:center;justify-content:center;padding:20px;position:relative}
+.stage img{max-width:100%;max-height:calc(100vh - 40px);display:block;cursor:zoom-in}
+.stage.zoom{align-items:flex-start;justify-content:flex-start}
+.stage.zoom img{max-width:none;max-height:none;cursor:zoom-out}
+.cropbox{position:absolute;border:2px solid var(--acc);box-shadow:0 0 0 9999px rgba(0,0,0,.55);pointer-events:none;display:none}
+.side{background:var(--panel);border-left:1px solid var(--line);padding:16px;overflow-y:auto}
+.side h3{font-size:14px;margin:0 0 8px}
+.side .kv{font-size:12px;color:var(--mute);margin-bottom:10px}
+.side .kv b{color:var(--ink);font-weight:500}
+.side pre{white-space:pre-wrap;background:var(--panel2);border-radius:8px;padding:8px;font-size:12px;max-height:160px;overflow:auto;margin:0}
+.x-close{position:absolute;top:14px;left:14px;z-index:2}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#2a2f37;border:1px solid var(--line);padding:9px 14px;border-radius:9px;font-size:13px;z-index:60;display:none}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <h1>Nano Banana Studio</h1>
+  <p class="sub">Generowanie i edycja zdjęć przez Gemini. Działa lokalnie w przeglądarce, klucz zostaje w tej przeglądarce.</p>
+
+  <div>
+    <div class="lbl">Preset</div>
+    <div class="chips" id="presets"></div>
+  </div>
+
+  <div class="sec">
+    <label for="prompt">Prompt <button class="link" id="enhance" type="button">Ulepsz prompt</button></label>
+    <textarea id="prompt" placeholder="Opisz scenę. Do referencji odwołuj się jako @img1, @img2..."></textarea>
+    <p class="hint">Cmd/Ctrl + Enter generuje.</p>
+  </div>
+
+  <div class="sec">
+    <div class="lbl">Referencje (maks. 14) <span id="refcount">0</span></div>
+    <div class="drop" id="drop">Przeciągnij, wklej (Cmd+V) albo <button class="link" id="pick" type="button">wybierz pliki</button>
+      <input type="file" id="file" accept="image/*" multiple hidden>
+    </div>
+    <div class="row" style="margin-top:8px;grid-template-columns:1fr auto">
+      <input type="text" id="refurl" placeholder="albo link do obrazka">
+      <button class="btn" id="addurl" type="button">Dodaj</button>
+    </div>
+    <div class="refs" id="refs"></div>
+  </div>
+
+  <div class="sec">
+    <div class="row3">
+      <div><div class="lbl">Proporcje</div><select id="aspect"></select></div>
+      <div><div class="lbl">Rozdzielczość</div><select id="size"><option>1K</option><option selected>2K</option><option>4K</option></select></div>
+      <div><div class="lbl">Wariantów</div><select id="variants"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <details id="rulesBox">
+      <summary>Reguły presetu i czego unikać</summary>
+      <div class="lbl" style="margin-top:8px">Reguły (dodawane przed promptem)</div>
+      <textarea id="rules" class="small"></textarea>
+      <div class="lbl" style="margin-top:8px">Unikaj</div>
+      <textarea id="avoid" class="small" placeholder="np. text, logos, extra people"></textarea>
+      <p class="hint"><button class="link" id="saveRules" type="button">Zapisz jako domyślne dla tego presetu</button> · <button class="link" id="resetRules" type="button">Przywróć fabryczne</button></p>
+    </details>
+  </div>
+
+  <div class="sec">
+    <details id="queueBox">
+      <summary>Kolejka: wiele promptów naraz</summary>
+      <textarea id="queue" class="small" style="margin-top:8px" placeholder="Jeden prompt w linii. Każdy dostaje te same referencje i ustawienia."></textarea>
+      <button class="btn" id="runQueue" type="button" style="margin-top:6px;width:100%">Uruchom kolejkę</button>
+    </details>
+  </div>
+
+  <div class="sec">
+    <button class="btn acc big" id="go" type="button">Generuj</button>
+    <div id="err"></div>
+    <div class="cost"><span>Sesja: <b id="cSess">$0.00</b></span><span>Razem: <b id="cAll">$0.00</b></span><span id="cNext"></span></div>
+  </div>
+
+  <div class="sec">
+    <details id="setBox">
+      <summary>Ustawienia: klucz API, model, ceny</summary>
+      <div class="lbl" style="margin-top:8px">Klucz API Gemini</div>
+      <input type="password" id="key" autocomplete="off" placeholder="AIza...">
+      <div class="lbl" style="margin-top:8px">Model obrazu</div>
+      <select id="model">
+        <option value="gemini-nano-banana-3">Nano Banana 3 (gemini-nano-banana-3)</option>
+        <option value="gemini-3-pro-image-preview">Nano Banana Pro (gemini-3-pro-image-preview)</option>
+        <option value="gemini-2.5-flash-image">Nano Banana (gemini-2.5-flash-image)</option>
+        <option value="custom">Inny...</option>
+      </select>
+      <input type="text" id="modelCustom" placeholder="nazwa modelu" style="margin-top:6px;display:none">
+      <div class="lbl" style="margin-top:8px">Model tekstowy (ulepszanie promptu)</div>
+      <input type="text" id="textModel" value="gemini-flash-latest">
+      <div class="lbl" style="margin-top:8px">Cena za obraz w USD (szacunek, sprawdź cennik Google)</div>
+      <div class="row3"><input type="number" step="0.001" id="p1" title="1K"><input type="number" step="0.001" id="p2" title="2K"><input type="number" step="0.001" id="p4" title="4K"></div>
+      <label class="check" style="margin-top:10px"><input type="checkbox" id="search"> Google Search (aktualne dane)</label>
+      <p class="hint"><button class="link" id="resetCost" type="button">Wyzeruj licznik kosztów</button></p>
+    </details>
+  </div>
+</aside>
+
+<main>
+  <div class="top">
+    <h2 id="mainTitle">Wyniki</h2>
+    <div class="tabs"><button class="chip on" data-v="recent" type="button">Ostatnie</button><button class="chip" data-v="fav" type="button">Ulubione</button><button class="chip" data-v="all" type="button">Cała historia</button></div>
+  </div>
+  <div id="live" class="grid"></div>
+  <div class="bar">
+    <input type="text" id="q" placeholder="Szukaj w historii (prompt, preset)">
+    <span class="hint" id="histInfo" style="margin:0"></span>
+  </div>
+  <div id="hist" class="grid"></div>
+</main>
+</div>
+
+<div class="modal" id="modal">
+  <div class="stage" id="stage">
+    <button class="btn x-close" id="close" type="button">Zamknij (Esc)</button>
+    <img id="big" alt="">
+    <div class="cropbox" id="cropbox"></div>
+  </div>
+  <div class="side">
+    <h3 id="mTitle"></h3>
+    <div class="kv" id="mMeta"></div>
+    <div class="lbl">Prompt wysłany do modelu</div>
+    <pre id="mPrompt"></pre>
+    <p class="hint"><button class="link" id="mCopy" type="button">Kopiuj prompt</button> · <button class="link" id="mReuse" type="button">Wczytaj ustawienia</button> · <button class="link" id="mAsRef" type="button">Użyj jako referencji</button></p>
+
+    <div class="sec">
+      <div class="lbl">Popraw ten obraz</div>
+      <textarea id="eText" class="small" placeholder="np. przesuń rower lekko w lewo, reszta bez zmian"></textarea>
+      <label class="check" style="margin-top:6px"><input type="checkbox" id="eRefs" checked> Dołącz referencje z oryginału (pilnuje produktu 1:1)</label>
+      <div class="row" style="margin-top:6px"><select id="eVar"><option>1</option><option selected>2</option><option>3</option></select><button class="btn acc" id="eGo" type="button">Popraw</button></div>
+    </div>
+
+    <div class="sec">
+      <div class="lbl">Pobierz</div>
+      <div class="row"><select id="dFmt"><option value="jpeg">JPG</option><option value="png">PNG</option><option value="webp">WebP</option></select><input type="number" id="dQ" value="90" min="50" max="100" title="Jakość"></div>
+      <label class="check" style="margin-top:8px"><input type="checkbox" id="dCrop"> Przytnij do wymiaru</label>
+      <div id="cropUI" style="display:none">
+        <div class="row" style="margin-top:6px"><input type="number" id="dW" value="2560" title="Szerokość px"><input type="number" id="dH" value="800" title="Wysokość px"></div>
+        <div class="chips" style="margin-top:6px" id="cropPre"></div>
+        <div class="lbl" style="margin-top:8px">Pozycja kadru w poziomie <span id="axv">50%</span></div>
+        <input type="range" id="ax" min="0" max="100" value="50">
+        <div class="lbl">Pozycja kadru w pionie <span id="ayv">50%</span></div>
+        <input type="range" id="ay" min="0" max="100" value="50">
+      </div>
+      <button class="btn" id="dGo" type="button" style="width:100%;margin-top:8px">Pobierz plik</button>
+    </div>
+
+    <div class="sec">
+      <p class="hint"><button class="link" id="mDel" type="button">Usuń z historii</button></p>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem('nbs_'+k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('nbs_'+k, JSON.stringify(v)); }catch(e){} }
+};
+
+/* ---------- presety ---------- */
+const BIKE = 'The product reference shows a RoyalBi cruiser bicycle. Use exactly this bicycle and keep it 1:1 identical: frame shape and color, tires, fenders, saddle, handlebar, grips, chain guard, rack and accessories. The whole bicycle is visible and in sharp focus, never cropped.';
+const LOOK = 'Editorial lifestyle photography, natural warm light, warm palette of cream, honey, brown and black, shallow depth of field, subtle film grain, natural textures (fabric weave, wood grain, skin). Looks like a fashion brand shoot, not stock. No text, letters, logos, license plates or watermarks anywhere.';
+const PRESETS = [
+  {id:'free', name:'Wolny', aspect:'auto', size:'2K', rules:'', avoid:''},
+  {id:'rb-bg', name:'RoyalBi tło strony', aspect:'21:9', size:'2K',
+   rules: BIKE+' Wide website header photograph. The bicycle stands on the right side of the frame (center of the bike at about 65-70% of the width) and takes about 30% of the width. Keep the left 45% of the image calm and open, because headline text will be placed there. '+LOOK, avoid:'people, clutter in the left half'},
+  {id:'rb-g1', name:'RoyalBi G1 16:9', aspect:'16:9', size:'2K',
+   rules: BIKE+' Blog featured image, strong cover shot. Leave some calm space on one side. The bicycle takes 35-60% of the frame width. Polish setting, season matching the topic. '+LOOK, avoid:''},
+  {id:'rb-g23', name:'RoyalBi G2/G3 3:2', aspect:'3:2', size:'1K',
+   rules: BIKE+' Blog in-article image illustrating one section. If a person rides, describe a relaxed natural posture: shoulders loose, elbows slightly bent, one knee rising mid pedal stroke, panning shot with soft motion blur in the background. '+LOOK, avoid:'stiff pose, a hand or arm without the whole person'},
+  {id:'rb-g4', name:'RoyalBi G4 social 4:5', aspect:'4:5', size:'1K',
+   rules: BIKE+' Vertical social media image that stops the thumb: a person clearly interacting with the bicycle, genuine emotion, low warm sun with contrast and one clear focal point. '+LOOK, avoid:''},
+  {id:'senns', name:'SENNS editorial', aspect:'4:5', size:'2K',
+   rules:'High-end fashion and lifestyle editorial photograph. Keep the person identity and every garment or product from the references exactly identical (cut, color, fabric, logos on the product only). Medium format look, sophisticated natural or studio light, considered composition, rich true-to-life textures, subtle grain. No added text or watermarks.', avoid:'plastic skin, extra fingers, warped garments'}
+];
+const ASPECTS = ['auto','1:1','2:3','3:2','3:4','4:3','4:5','5:4','9:16','16:9','21:9'];
+$('aspect').innerHTML = ASPECTS.map(a => `<option value="${a}">${a==='auto'?'Jak referencja':a}</option>`).join('');
+
+const ROLES = {
+  product:['Produkt 1:1','the product: keep it 1:1 identical in shape, color and every detail'],
+  person:['Osoba','the person: keep the face, body and identity identical'],
+  scene:['Scena / tło','the scene or background to use'],
+  style:['Styl / światło','a style, light and color reference only; do not copy its content'],
+  edit:['Do edycji','the image to edit; keep everything not mentioned identical'],
+  other:['Inne','an additional reference']
+};
+
+/* ---------- stan ---------- */
+let S = { preset: LS.get('preset','free'), refs: [], busy: 0, view: 'recent' };
+let sess = 0;
+let current = null;
+
+/* ---------- IndexedDB ---------- */
+let dbp = new Promise((res) => {
+  try{
+    const r = indexedDB.open('nb-studio', 1);
+    r.onupgradeneeded = () => { const d = r.result; const s = d.createObjectStore('img', {keyPath:'id'}); s.createIndex('ts','ts'); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => res(null);
+  }catch(e){ res(null); }
+});
+async function dbAll(){ const d = await dbp; if(!d) return mem.slice(); return new Promise(res => { const t = d.transaction('img').objectStore('img').getAll(); t.onsuccess = () => res(t.result); t.onerror = () => res([]); }); }
+async function dbPut(rec){ const d = await dbp; if(!d){ mem = mem.filter(x=>x.id!==rec.id); mem.push(rec); return; } return new Promise(res => { const t = d.transaction('img','readwrite'); t.objectStore('img').put(rec); t.oncomplete = res; t.onerror = res; }); }
+async function dbGet(id){ const d = await dbp; if(!d) return mem.find(x=>x.id===id); return new Promise(res => { const t = d.transaction('img').objectStore('img').get(id); t.onsuccess = () => res(t.result); t.onerror = () => res(null); }); }
+async function dbDel(id){ const d = await dbp; if(!d){ mem = mem.filter(x=>x.id!==id); return; } return new Promise(res => { const t = d.transaction('img','readwrite'); t.objectStore('img').delete(id); t.oncomplete = res; t.onerror = res; }); }
+let mem = [];
+const urls = new Map();
+const urlOf = rec => { if(!urls.has(rec.id)) urls.set(rec.id, URL.createObjectURL(rec.blob)); return urls.get(rec.id); };
+
+/* ---------- ustawienia ---------- */
+$('key').value = LS.get('key', '') || (()=>{ try{ return localStorage.getItem('gemini_api_key') || ''; }catch(e){ return ''; } })();
+$('key').oninput = e => LS.set('key', e.target.value.trim());
+if(!$('key').value) $('setBox').open = true;
+const mSaved = LS.get('model','gemini-nano-banana-3');
+if([...$('model').options].some(o=>o.value===mSaved)) $('model').value = mSaved; else { $('model').value='custom'; $('modelCustom').value=mSaved; }
+const syncModel = () => { $('modelCustom').style.display = $('model').value==='custom' ? 'block':'none'; LS.set('model', modelName()); };
+$('model').onchange = syncModel; $('modelCustom').oninput = syncModel; syncModel();
+function modelName(){ return $('model').value==='custom' ? $('modelCustom').value.trim() : $('model').value; }
+$('textModel').value = LS.get('textModel', 'gemini-flash-latest');
+$('textModel').oninput = e => LS.set('textModel', e.target.value.trim());
+const prices = LS.get('prices', {'1K':0.134,'2K':0.134,'4K':0.24});
+$('p1').value = prices['1K']; $('p2').value = prices['2K']; $('p4').value = prices['4K'];
+for(const [id,k] of [['p1','1K'],['p2','2K'],['p4','4K']]) $(id).oninput = e => { prices[k] = parseFloat(e.target.value)||0; LS.set('prices', prices); costNext(); };
+$('search').checked = LS.get('search', false); $('search').onchange = e => LS.set('search', e.target.checked);
+$('resetCost').onclick = () => { LS.set('costAll', 0); sess = 0; costShow(); };
+function costShow(){ $('cSess').textContent = '$'+sess.toFixed(2); $('cAll').textContent = '$'+(LS.get('costAll',0)).toFixed(2); }
+function costNext(){ const n = +$('variants').value; $('cNext').textContent = 'Następne: ~$'+(n*(prices[$('size').value]||0)).toFixed(2); }
+function addCost(size){ const c = prices[size]||0; sess += c; LS.set('costAll', LS.get('costAll',0)+c); costShow(); }
+costShow();
+
+/* ---------- presety UI ---------- */
+function presetRules(p){ const o = LS.get('rules_'+p.id, null); return o || {rules:p.rules, avoid:p.avoid}; }
+function renderPresets(){
+  $('presets').innerHTML = PRESETS.map(p => `<button class="chip ${p.id===S.preset?'on':''}" data-id="${p.id}" type="button">${esc(p.name)}</button>`).join('');
+}
+function applyPreset(id, keepSizes){
+  const p = PRESETS.find(x=>x.id===id) || PRESETS[0];
+  S.preset = p.id; LS.set('preset', p.id);
+  if(!keepSizes){ $('aspect').value = p.aspect; $('size').value = p.size; }
+  const r = presetRules(p); $('rules').value = r.rules; $('avoid').value = r.avoid;
+  renderPresets(); costNext();
+}
+$('presets').onclick = e => { const b = e.target.closest('[data-id]'); if(b) applyPreset(b.dataset.id); };
+$('saveRules').onclick = () => { LS.set('rules_'+S.preset, {rules:$('rules').value, avoid:$('avoid').value}); toast('Zapisano reguły presetu'); };
+$('resetRules').onclick = () => { LS.set('rules_'+S.preset, null); applyPreset(S.preset, true); toast('Przywrócono reguły fabryczne'); };
+$('size').onchange = costNext; $('variants').onchange = costNext;
+applyPreset(S.preset);
+
+/* ---------- referencje ---------- */
+function readFile(f){ return new Promise((res,rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); }); }
+async function shrink(dataUrl, max=2048){
+  const img = await loadImg(dataUrl);
+  const k = Math.min(1, max/Math.max(img.naturalWidth, img.naturalHeight));
+  if(k===1 && /^data:image\/(jpeg|png|webp)/.test(dataUrl)) return dataUrl;
+  const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth*k); c.height = Math.round(img.naturalHeight*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height); return c.toDataURL('image/jpeg', .92);
+}
+function loadImg(src){ return new Promise((res,rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Nie da się wczytać obrazu')); i.src = src; }); }
+async function addRefDataUrl(dataUrl, name, role){
+  if(S.refs.length >= 14){ showErr('Maksymalnie 14 referencji.'); return; }
+  dataUrl = await shrink(dataUrl);
+  const img = await loadImg(dataUrl);
+  const m = dataUrl.match(/^data:([^;]+);base64,(.*)$/);
+  S.refs.push({ id: Math.random().toString(36).slice(2), name: name||'obraz', mime: m[1], data: m[2], url: dataUrl, role: role || (S.refs.length===0 && S.preset.startsWith('rb') ? 'product' : 'other'), w: img.naturalWidth, h: img.naturalHeight });
+  renderRefs();
+}
+async function addFiles(files){ for(const f of files){ if(f.type.startsWith('image/')) await addRefDataUrl(await readFile(f), f.name); } }
+function renderRefs(){
+  $('refcount').textContent = S.refs.length;
+  $('refs').innerHTML = S.refs.map((r,i) => `<div class="ref"><img src="${r.url}" alt=""><span class="tag">@img${i+1}</span><button class="x" data-del="${r.id}" type="button" title="Usuń">×</button>
+    <select data-role="${r.id}">${Object.entries(ROLES).map(([k,v]) => `<option value="${k}" ${k===r.role?'selected':''}>${v[0]}</option>`).join('')}</select></div>`).join('');
+}
+$('refs').onclick = e => { const id = e.target.dataset.del; if(id){ S.refs = S.refs.filter(r=>r.id!==id); renderRefs(); } };
+$('refs').onchange = e => { const id = e.target.dataset.role; if(id){ S.refs.find(r=>r.id===id).role = e.target.value; } };
+$('pick').onclick = () => $('file').click();
+$('file').onchange = e => { addFiles([...e.target.files]); e.target.value=''; };
+const drop = $('drop');
+for(const ev of ['dragenter','dragover']) document.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); });
+for(const ev of ['dragleave','drop']) document.addEventListener(ev, e => { if(ev==='dragleave' && e.relatedTarget) return; drop.classList.remove('over'); });
+document.addEventListener('drop', e => { e.preventDefault(); const f=[...(e.dataTransfer?.files||[])]; if(f.length) addFiles(f); });
+document.addEventListener('paste', e => { const f = [...(e.clipboardData?.files||[])]; if(f.length){ e.preventDefault(); addFiles(f); } });
+$('addurl').onclick = async () => {
+  const u = $('refurl').value.trim(); if(!u) return;
+  try{
+    const r = await fetch(u); if(!r.ok) throw new Error('HTTP '+r.status);
+    const b = await r.blob(); await addRefDataUrl(await readFile(b), u.split('/').pop());
+    $('refurl').value='';
+  }catch(err){ showErr('Nie udało się pobrać obrazka z linku (serwer pewnie blokuje pobieranie z innych stron). Zapisz go na dysk i przeciągnij tutaj.'); }
+};
+
+/* ---------- budowanie promptu ---------- */
+function buildPrompt(userText, refs, opts={}){
+  const parts = [];
+  if(refs.length){
+    parts.push('Reference images: ' + refs.map((r,i) => `Image ${i+1} (@img${i+1}) is ${ROLES[r.role][1]}.`).join(' '));
+  }
+  if(opts.edit){
+    parts.push('Edit the image marked as the image to edit. Apply only this change and keep everything else identical (scene, light, colors, composition, the product): ' + userText);
+  } else {
+    const rules = ($('rules').value||'').trim();
+    if(rules) parts.push(rules);
+    parts.push((rules ? 'Scene: ' : '') + userText);
+  }
+  const avoid = ($('avoid').value||'').trim();
+  if(avoid && !opts.edit) parts.push('Avoid: ' + avoid + '.');
+  return parts.join('\n\n');
+}
+
+/* ---------- wywołanie API ---------- */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function callGemini({model, prompt, refs, aspect, size}){
+  const key = $('key').value.trim();
+  if(!key) throw new Error('Brak klucza API. Wklej go w Ustawieniach (na dole po lewej).');
+  const parts = refs.map(r => ({inline_data:{mime_type:r.mime, data:r.data}}));
+  parts.push({text: prompt});
+  const imageConfig = { imageSize: size };
+  if(aspect && aspect!=='auto') imageConfig.aspectRatio = aspect;
+  const body = { contents:[{role:'user', parts}], generationConfig:{ responseModalities:['TEXT','IMAGE'], imageConfig } };
+  if($('search').checked) body.tools = [{google_search:{}}];
+  let last;
+  for(let a=0; a<3; a++){
+    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 180000);
+    try{
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key':key}, body: JSON.stringify(body), signal: ctl.signal });
+      clearTimeout(to);
+      if(!r.ok){
+        let msg = 'HTTP '+r.status; try{ const j = await r.json(); msg += ': '+(j.error?.message||''); }catch(e){}
+        if([429,500,502,503,504].includes(r.status) && a<2){ last = new Error(msg); await sleep(a ? 12000 : 5000); continue; }
+        throw new Error(msg);
+      }
+      const j = await r.json();
+      const ps = j.candidates?.[0]?.content?.parts || [];
+      const imgs = ps.filter(p => (p.inlineData||p.inline_data) && !p.thought);
+      const ip = imgs[imgs.length-1];
+      const text = ps.filter(p => p.text && !p.thought).map(p => p.text).join('\n').trim();
+      if(!ip){ const why = j.candidates?.[0]?.finishReason || j.promptFeedback?.blockReason || 'brak obrazu'; throw new Error('Model nie zwrócił obrazu ('+why+')'+(text?': '+text:'')); }
+      const d = ip.inlineData || ip.inline_data;
+      return { mime: d.mimeType || d.mime_type || 'image/png', data: d.data, text, usage: j.usageMetadata };
+    }catch(e){
+      clearTimeout(to);
+      if(e.name==='AbortError'){ last = new Error('Przekroczono czas (3 min).'); if(a<2) continue; }
+      else if(/Failed to fetch/.test(e.message) && a<2){ last = new Error('Brak połączenia z Google API.'); await sleep(3000); continue; }
+      throw e.name==='AbortError' ? last : e;
+    }
+  }
+  throw last;
+}
+function b64ToBlob(b64, mime){ const bin = atob(b64); const u = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return new Blob([u], {type:mime}); }
+
+/* ---------- generowanie ---------- */
+let seq = LS.get('seq', 0);
+async function run({userText, refs, aspect, size, n, edit=false, parent=null, parentNum=null, presetName}){
+  const model = modelName();
+  const prompt = buildPrompt(userText, refs, {edit});
+  const jobs = [];
+  for(let i=0;i<n;i++){
+    const tmp = 'p'+Math.random().toString(36).slice(2);
+    addPending(tmp, aspect);
+    S.busy++; busyUI();
+    jobs.push((async () => {
+      const t0 = performance.now();
+      try{
+        const out = await callGemini({model, prompt, refs, aspect, size});
+        const blob = b64ToBlob(out.data, out.mime);
+        const img = await loadImg(URL.createObjectURL(blob));
+        seq++; LS.set('seq', seq);
+        const rec = { id: 'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), num: seq, ts: Date.now(), userText, prompt, model, aspect, size, preset: presetName, edit, parent, parentNum,
+          refs: refs.map(r => ({name:r.name, role:r.role, mime:r.mime, data:r.data})), blob, mime: out.mime, w: img.naturalWidth, h: img.naturalHeight, note: out.text||'', fav:false, secs: Math.round((performance.now()-t0)/100)/10 };
+        await dbPut(rec); addCost(size);
+        replacePending(tmp, rec);
+        return rec.id;
+      }catch(e){
+        failPending(tmp, e.message); showErr(e.message); return null;
+      }finally{ S.busy--; busyUI(); }
+    })());
+  }
+  const ids = (await Promise.all(jobs)).filter(Boolean);
+  renderHist();
+  return ids;
+}
+function busyUI(){ $('go').textContent = S.busy ? `Generuję... (${S.busy})` : 'Generuj'; }
+function currentRun(textOverride){
+  const userText = (textOverride ?? $('prompt').value).trim();
+  if(!userText){ showErr('Wpisz prompt.'); return null; }
+  clearErr();
+  const p = PRESETS.find(x=>x.id===S.preset);
+  return run({ userText, refs: S.refs.slice(), aspect: $('aspect').value, size: $('size').value, n: +$('variants').value, presetName: p?.name });
+}
+$('go').onclick = () => currentRun();
+$('prompt').addEventListener('keydown', e => { if(e.key==='Enter' && (e.metaKey||e.ctrlKey)){ e.preventDefault(); currentRun(); } });
+$('prompt').oninput = e => LS.set('draft', e.target.value);
+$('prompt').value = LS.get('draft','');
+$('runQueue').onclick = async () => {
+  const lines = $('queue').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!lines.length) return;
+  for(const [i,l] of lines.entries()){ toast(`Kolejka ${i+1}/${lines.length}`); await currentRun(l); }
+  toast('Kolejka zakończona');
+};
+
+/* ---------- ulepszanie promptu ---------- */
+$('enhance').onclick = async () => {
+  const t = $('prompt').value.trim(); if(!t){ showErr('Najpierw wpisz krótki opis.'); return; }
+  const key = $('key').value.trim(); if(!key){ showErr('Brak klucza API.'); return; }
+  $('enhance').textContent = 'Ulepszam...';
+  try{
+    const sys = 'You write prompts for an image generation model (Nano Banana). Rewrite the user idea into one English paragraph of 60-120 words, in this order: shot type and framing, place and time, main subject placement and size in frame, people (only if mentioned) with natural posture, light and mood, photographic style and lens. Concrete and visual, no lists, no quotes, no commentary. Keep any @img references as they are. Preset rules that will be added separately: '+($('rules').value||'none');
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent($('textModel').value.trim())}:generateContent`, {method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key':key},
+      body: JSON.stringify({ systemInstruction:{parts:[{text:sys}]}, contents:[{role:'user', parts:[{text:t}]}] })});
+    const j = await r.json();
+    if(!r.ok) throw new Error(j.error?.message || 'HTTP '+r.status);
+    const out = (j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('').trim();
+    if(out){ LS.set('draftPrev', t); $('prompt').value = out; LS.set('draft', out); toast('Prompt ulepszony. "Cofnij ulepszenie" przywraca poprzedni.'); $('enhance').textContent='Cofnij ulepszenie'; $('enhance').dataset.undo='1'; return; }
+  }catch(e){ showErr('Ulepszanie nie wyszło: '+e.message); }
+  $('enhance').textContent = 'Ulepsz prompt';
+};
+$('prompt').addEventListener('input', () => { if($('enhance').dataset.undo){ delete $('enhance').dataset.undo; $('enhance').textContent='Ulepsz prompt'; } });
+// przycisk działa jako cofnięcie, gdy jest w trybie "Cofnij"
+const enhanceOrig = $('enhance').onclick;
+$('enhance').onclick = e => {
+  if($('enhance').dataset.undo==='1'){ $('prompt').value = LS.get('draftPrev',''); LS.set('draft', $('prompt').value); delete $('enhance').dataset.undo; $('enhance').textContent='Ulepsz prompt'; return; }
+  enhanceOrig(e);
+};
+
+/* ---------- karty ---------- */
+function addPending(tmp, aspect){
+  const el = document.createElement('div'); el.className='card'; el.id=tmp;
+  const ar = aspect && aspect!=='auto' ? aspect.replace(':','/') : '16/9';
+  el.innerHTML = `<div class="pending" style="aspect-ratio:${ar}"><span>Generuję...</span></div><div class="meta"><span>${esc(modelName())}</span><span></span></div>`;
+  $('live').prepend(el); $('mainTitle').textContent = 'Wyniki';
+}
+function cardHTML(rec){
+  return `<div class="pic" data-open="${rec.id}"><img src="${urlOf(rec)}" alt="" loading="lazy"><span class="idn">#${rec.num}${rec.edit?' · poprawka':''}</span><button class="star ${rec.fav?'on':''}" data-fav="${rec.id}" type="button" title="Ulubione">★</button></div>
+  <div class="meta"><span>${rec.w}×${rec.h} · ${esc(rec.aspect)} · ${esc(rec.size)}</span><span>${rec.secs||''}s</span></div>
+  <div class="p">${esc(rec.userText)}</div>
+  <div class="acts"><button class="btn" data-open="${rec.id}" type="button">Otwórz</button><button class="btn" data-dl="${rec.id}" type="button">Pobierz</button><button class="btn" data-again="${rec.id}" type="button">Jeszcze raz</button><button class="btn" data-ref="${rec.id}" type="button">Jako ref.</button></div>`;
+}
+function replacePending(tmp, rec){ $(tmp)?.remove(); renderHist(); }
+function failPending(tmp, msg){ const el = $(tmp); if(el) el.innerHTML = `<div class="pending" style="animation:none;color:#ffc9c9">Błąd</div><div class="p">${esc(msg)}</div><div class="acts"><button class="btn" type="button" onclick="this.closest('.card').remove()">Ukryj</button></div>`; }
+
+async function renderHist(){
+  const all = (await dbAll()).sort((a,b) => b.ts-a.ts);
+  const q = $('q').value.trim().toLowerCase();
+  let list = all;
+  if(S.view==='fav') list = list.filter(r=>r.fav);
+  if(q) list = list.filter(r => (r.userText+' '+(r.preset||'')+' #'+r.num).toLowerCase().includes(q));
+  if(S.view==='recent' && !q) list = list.slice(0, 24);
+  $('histInfo').textContent = `${list.length} z ${all.length} w historii`;
+  $('hist').innerHTML = list.length ? list.map(r => `<div class="card" id="h${r.id}">${cardHTML(r)}</div>`).join('') : `<div class="empty">Tu pojawi się historia. Wszystko zapisuje się w tej przeglądarce.</div>`;
+}
+document.querySelector('.tabs').onclick = e => { const b = e.target.closest('[data-v]'); if(!b) return; S.view = b.dataset.v; document.querySelectorAll('.tabs .chip').forEach(c=>c.classList.toggle('on', c===b)); renderHist(); };
+$('q').oninput = renderHist;
+document.querySelector('main').onclick = async e => {
+  const t = e.target.closest('[data-open],[data-fav],[data-dl],[data-again],[data-ref]'); if(!t) return;
+  const id = t.dataset.open||t.dataset.fav||t.dataset.dl||t.dataset.again||t.dataset.ref;
+  const rec = await dbGet(id); if(!rec) return;
+  if(t.dataset.fav){ rec.fav = !rec.fav; await dbPut(rec); document.querySelectorAll(`[data-fav="${id}"]`).forEach(s=>s.classList.toggle('on', rec.fav)); return; }
+  if(t.dataset.open) return openModal(rec);
+  if(t.dataset.dl) return download(rec, {fmt:'jpeg', q:.92});
+  if(t.dataset.again) return run({userText: rec.userText, refs: rec.refs, aspect: rec.aspect, size: rec.size, n: 1, edit: rec.edit, parent: rec.parent, presetName: rec.preset});
+  if(t.dataset.ref){ await addRefDataUrl(await readFile(rec.blob), 'wynik-'+rec.num+'.'+(rec.mime.split('/')[1]||'png'), 'edit'); toast('Dodano jako referencję @img'+S.refs.length); }
+};
+
+/* ---------- modal ---------- */
+const CROPS = [['2560x800','tło strony'],['2560x1097','21:9'],['1920x1080','16:9'],['1200x800','3:2'],['1080x1350','4:5'],['1080x1920','9:16'],['1080x1080','1:1']];
+$('cropPre').innerHTML = CROPS.map(([s,l]) => `<button class="chip" data-c="${s}" type="button">${l}</button>`).join('');
+$('cropPre').onclick = e => { const b=e.target.closest('[data-c]'); if(!b) return; const [w,h]=b.dataset.c.split('x'); $('dW').value=w; $('dH').value=h; drawCrop(); };
+$('dCrop').onchange = () => { $('cropUI').style.display = $('dCrop').checked ? 'block':'none'; drawCrop(); };
+for(const id of ['dW','dH','ax','ay']) $(id).oninput = drawCrop;
+function openModal(rec){
+  current = rec;
+  $('big').src = urlOf(rec); $('stage').classList.remove('zoom');
+  $('mTitle').textContent = '#'+rec.num+(rec.edit?' · poprawka':'');
+  $('mMeta').innerHTML = `<b>${rec.w}×${rec.h}</b> · ${esc(rec.aspect)} · ${esc(rec.size)} · ${esc(rec.model)}<br>${new Date(rec.ts).toLocaleString('pl-PL')} · ${esc(rec.preset||'')}${rec.parent?' · z #'+esc(rec.parentNum||''):''}${rec.note?'<br>Model: '+esc(rec.note):''}`;
+  $('mPrompt').textContent = rec.prompt;
+  $('eText').value = '';
+  $('modal').classList.add('on');
+  setTimeout(drawCrop, 50);
+}
+function closeModal(){ $('modal').classList.remove('on'); current = null; }
+$('close').onclick = closeModal;
+document.addEventListener('keydown', e => { if(e.key==='Escape' && $('modal').classList.contains('on')) closeModal(); });
+$('big').onclick = () => { $('stage').classList.toggle('zoom'); drawCrop(); };
+function cropRect(w,h){
+  const tw = +$('dW').value||w, th = +$('dH').value||h, ta = tw/th, sa = w/h;
+  let cw=w, ch=h; if(sa>ta){ cw = Math.round(h*ta); } else { ch = Math.round(w/ta); }
+  const x = Math.round((w-cw)*(+$('ax').value/100)), y = Math.round((h-ch)*(+$('ay').value/100));
+  return {x,y,cw,ch,tw,th};
+}
+function drawCrop(){
+  $('axv').textContent = $('ax').value+'%'; $('ayv').textContent = $('ay').value+'%';
+  const box = $('cropbox');
+  if(!current || !$('dCrop').checked || $('stage').classList.contains('zoom')){ box.style.display='none'; return; }
+  const img = $('big'), st = $('stage').getBoundingClientRect(), ib = img.getBoundingClientRect();
+  const k = ib.width/current.w, r = cropRect(current.w, current.h);
+  Object.assign(box.style, {display:'block', left:(ib.left-st.left+r.x*k)+'px', top:(ib.top-st.top+r.y*k)+'px', width:(r.cw*k)+'px', height:(r.ch*k)+'px'});
+}
+addEventListener('resize', drawCrop);
+$('mCopy').onclick = async () => { try{ await navigator.clipboard.writeText(current.prompt); toast('Skopiowano'); }catch(e){ toast('Nie udało się skopiować'); } };
+$('mReuse').onclick = async () => {
+  const r = current; $('prompt').value = r.userText; LS.set('draft', r.userText);
+  $('aspect').value = r.aspect; $('size').value = r.size;
+  S.refs = []; for(const x of r.refs) await addRefDataUrl(`data:${x.mime};base64,${x.data}`, x.name, x.role);
+  closeModal(); toast('Wczytano prompt, ustawienia i referencje');
+};
+$('mAsRef').onclick = async () => { await addRefDataUrl(await readFile(current.blob), 'wynik-'+current.num, 'edit'); toast('Dodano jako referencję @img'+S.refs.length); };
+$('mDel').onclick = async () => { const id = current.id; await dbDel(id); closeModal(); document.getElementById('c'+id)?.remove(); renderHist(); toast('Usunięto'); };
+$('eGo').onclick = () => { if(current) editRec(current, $('eText').value, {withRefs: $('eRefs').checked, n: +$('eVar').value}); };
+async function editRec(rec, instr, {withRefs=true, n=1}={}){
+  instr = (instr||'').trim(); if(!instr){ showErr('Wpisz, co poprawić.'); return []; }
+  const self = {name:'wynik-'+rec.num, role:'edit', mime: rec.mime, data: await blobToB64(rec.blob)};
+  const refs = [self, ...(withRefs ? rec.refs.filter(r=>r.role!=='edit') : [])];
+  closeModal();
+  return run({userText: instr, refs, aspect: rec.aspect==='auto' ? nearestAspect(rec.w, rec.h) : rec.aspect, size: rec.size, n, edit:true, parent: rec.id, parentNum: rec.num, presetName: rec.preset});
+}
+function nearestAspect(w,h){ const r=w/h; let best='1:1',d=9; for(const a of ASPECTS.slice(1)){ const [x,y]=a.split(':'); const dd=Math.abs(x/y-r); if(dd<d){d=dd;best=a;} } return best; }
+async function blobToB64(blob){ return (await readFile(blob)).split(',')[1]; }
+$('dGo').onclick = () => current && download(current, {fmt:$('dFmt').value, q:(+$('dQ').value||90)/100, crop:$('dCrop').checked});
+
+async function download(rec, {fmt='jpeg', q=.92, crop=false, w, h, ax, ay}={}){
+  if(w){ $('dW').value=w; } if(h){ $('dH').value=h; } if(ax!=null) $('ax').value=ax; if(ay!=null) $('ay').value=ay;
+  const img = await loadImg(urlOf(rec));
+  let sx=0, sy=0, sw=img.naturalWidth, sh=img.naturalHeight, ow=sw, oh=sh;
+  if(crop || w){ const r = cropRect(sw, sh); sx=r.x; sy=r.y; sw=r.cw; sh=r.ch; ow=r.tw; oh=r.th; }
+  const c = document.createElement('canvas'); c.width=ow; c.height=oh;
+  const g = c.getContext('2d'); g.imageSmoothingQuality='high';
+  if(fmt==='jpeg'){ g.fillStyle='#fff'; g.fillRect(0,0,ow,oh); }
+  g.drawImage(img, sx, sy, sw, sh, 0, 0, ow, oh);
+  const blob = await new Promise(r => c.toBlob(r, 'image/'+fmt, q));
+  const slug = (rec.userText||'obraz').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').split('-').slice(0,6).join('-') || 'obraz';
+  const name = `${slug}-${rec.num}${(crop||w)?'-'+ow+'x'+oh:''}.${fmt==='jpeg'?'jpg':fmt}`;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+  toast('Pobrano '+name);
+  return name;
+}
+
+/* ---------- komunikaty ---------- */
+function showErr(m){ $('err').innerHTML = `<div class="err">${esc(m)}</div>`; }
+function clearErr(){ $('err').innerHTML = ''; }
+let tt; function toast(m){ const t=$('toast'); t.textContent=m; t.style.display='block'; clearTimeout(tt); tt=setTimeout(()=>t.style.display='none', 2600); }
+
+renderHist();
+
+/* ---------- API dla automatyzacji (Claude) ---------- */
+window.studio = {
+  version: '2026-12-18',
+  presets: () => PRESETS.map(p => ({id:p.id, name:p.name, aspect:p.aspect, size:p.size})),
+  set(o={}){
+    if(o.preset) applyPreset(o.preset);
+    if(o.prompt!=null){ $('prompt').value = o.prompt; LS.set('draft', o.prompt); }
+    if(o.aspect) $('aspect').value = o.aspect;
+    if(o.size) $('size').value = o.size;
+    if(o.variants) $('variants').value = String(o.variants);
+    if(o.rules!=null) $('rules').value = o.rules;
+    if(o.avoid!=null) $('avoid').value = o.avoid;
+    if(o.model){ if([...$('model').options].some(x=>x.value===o.model)) $('model').value=o.model; else { $('model').value='custom'; $('modelCustom').value=o.model; } syncModel(); }
+    costNext(); return this.state();
+  },
+  state(){ return {preset:S.preset, prompt:$('prompt').value, aspect:$('aspect').value, size:$('size').value, variants:+$('variants').value, model:modelName(), refs:S.refs.map((r,i)=>({n:i+1, name:r.name, role:r.role, w:r.w, h:r.h})), busy:S.busy, hasKey: !!$('key').value.trim(), costSession: +sess.toFixed(3)}; },
+  async addRef(base64OrDataUrl, {mime='image/jpeg', role, name}={}){
+    const d = base64OrDataUrl.startsWith('data:') ? base64OrDataUrl : `data:${mime};base64,${base64OrDataUrl}`;
+    await addRefDataUrl(d, name, role); return S.refs.length;
+  },
+  async addRefFromRecord(id, role='edit'){ const r = await dbGet(id); if(!r) throw new Error('Brak rekordu'); await addRefDataUrl(await readFile(r.blob), 'wynik-'+r.num, role); return S.refs.length; },
+  setRole(n, role){ if(S.refs[n-1]){ S.refs[n-1].role = role; renderRefs(); } return this.state().refs; },
+  clearRefs(){ S.refs = []; renderRefs(); return 0; },
+  generate(text){ return currentRun(text) || Promise.resolve([]); },
+  edit(id, instruction, opts){ return dbGet(id).then(r => r ? editRec(r, instruction, opts) : []); },
+  async list(n=10){ return (await dbAll()).sort((a,b)=>b.ts-a.ts).slice(0,n).map(r => ({id:r.id, num:r.num, ts:new Date(r.ts).toISOString(), text:r.userText, aspect:r.aspect, size:r.size, w:r.w, h:r.h, edit:r.edit, fav:r.fav, preset:r.preset})); },
+  async open(id){ const r = await dbGet(id); if(r) openModal(r); return !!r; },
+  close: closeModal,
+  async dataUrl(id, max=1024){ const r = await dbGet(id); if(!r) return null; const img = await loadImg(urlOf(r)); const k=Math.min(1,max/Math.max(r.w,r.h)); const c=document.createElement('canvas'); c.width=Math.round(r.w*k); c.height=Math.round(r.h*k); c.getContext('2d').drawImage(img,0,0,c.width,c.height); return c.toDataURL('image/jpeg',.85); },
+  async download(id, opts){ const r = await dbGet(id); if(!r) throw new Error('Brak rekordu'); return download(r, opts||{}); },
+  async fav(id, on=true){ const r = await dbGet(id); if(r){ r.fav = on; await dbPut(r); renderHist(); } return !!r; }
+};
+}
+</script>
+</body>
+</html>
