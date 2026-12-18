@@ -170,6 +170,11 @@ input[type=range]{width:100%;accent-color:var(--acc)}
       <div class="lbl" style="margin-top:8px">Cena za obraz w USD (szacunek, sprawdź cennik Google)</div>
       <div class="row3"><input type="number" step="0.001" id="p1" title="1K"><input type="number" step="0.001" id="p2" title="2K"><input type="number" step="0.001" id="p4" title="4K"></div>
       <label class="check" style="margin-top:10px"><input type="checkbox" id="search"> Google Search (aktualne dane)</label>
+      <div class="lbl" style="margin-top:12px">WordPress: wysyłka do mediów</div>
+      <input type="text" id="wpUrl" placeholder="https://royalbi.pl">
+      <input type="text" id="wpUser" placeholder="użytkownik WP" style="margin-top:6px" autocomplete="off">
+      <input type="password" id="wpPass" placeholder="hasło aplikacji WP" style="margin-top:6px" autocomplete="off">
+      <p class="hint">Hasło aplikacji tworzysz w WP: Użytkownicy - Profil - Hasła aplikacji. Zostaje tylko w tej przeglądarce.</p>
       <p class="hint"><button class="link" id="resetCost" type="button">Wyzeruj licznik kosztów</button></p>
     </details>
   </div>
@@ -221,7 +226,9 @@ input[type=range]{width:100%;accent-color:var(--acc)}
         <div class="lbl">Pozycja kadru w pionie <span id="ayv">50%</span></div>
         <input type="range" id="ay" min="0" max="100" value="50">
       </div>
-      <button class="btn" id="dGo" type="button" style="width:100%;margin-top:8px">Pobierz plik</button>
+      <input type="text" id="dName" placeholder="nazwa pliku (opcjonalnie)" style="margin-top:8px">
+      <div class="row" style="margin-top:8px"><button class="btn" id="dGo" type="button">Pobierz plik</button><button class="btn acc" id="wpGo" type="button">Wyślij do WP</button></div>
+      <div id="wpRes" class="hint"></div>
     </div>
 
     <div class="sec">
@@ -597,9 +604,17 @@ async function editRec(rec, instr, {withRefs=true, n=1}={}){
 }
 function nearestAspect(w,h){ const r=w/h; let best='1:1',d=9; for(const a of ASPECTS.slice(1)){ const [x,y]=a.split(':'); const dd=Math.abs(x/y-r); if(dd<d){d=dd;best=a;} } return best; }
 async function blobToB64(blob){ return (await readFile(blob)).split(',')[1]; }
-$('dGo').onclick = () => current && download(current, {fmt:$('dFmt').value, q:(+$('dQ').value||90)/100, crop:$('dCrop').checked});
+const dOpts = () => ({fmt:$('dFmt').value, q:(+$('dQ').value||90)/100, crop:$('dCrop').checked, name: $('dName').value.trim()||undefined});
+$('dGo').onclick = () => current && download(current, dOpts());
+$('wpGo').onclick = async () => {
+  if(!current) return; $('wpGo').disabled = true; $('wpRes').textContent = 'Wysyłam...';
+  try{ const r = await uploadWp(current, dOpts()); $('wpRes').innerHTML = `Wysłano: <b>${esc(r.name)}</b> (ID ${r.id}, ${r.w}×${r.h}, ${r.kb} KB)<br><a href="${esc(r.url)}" target="_blank" rel="noopener" style="color:var(--acc2)">${esc(r.url)}</a>`; }
+  catch(e){ $('wpRes').textContent = e.message; }
+  $('wpGo').disabled = false;
+};
+for(const [id,k] of [['wpUrl','wpUrl'],['wpUser','wpUser'],['wpPass','wpPass']]){ $(id).value = LS.get(k, id==='wpUrl'?'https://royalbi.pl':''); $(id).oninput = e => LS.set(k, e.target.value.trim()); }
 
-async function download(rec, {fmt='jpeg', q=.92, crop=false, w, h, ax, ay}={}){
+async function render(rec, {fmt='jpeg', q=.92, crop=false, w, h, ax, ay, name}={}){
   if(w){ $('dW').value=w; } if(h){ $('dH').value=h; } if(ax!=null) $('ax').value=ax; if(ay!=null) $('ay').value=ay;
   const img = await loadImg(urlOf(rec));
   let sx=0, sy=0, sw=img.naturalWidth, sh=img.naturalHeight, ow=sw, oh=sh;
@@ -610,11 +625,29 @@ async function download(rec, {fmt='jpeg', q=.92, crop=false, w, h, ax, ay}={}){
   g.drawImage(img, sx, sy, sw, sh, 0, 0, ow, oh);
   const blob = await new Promise(r => c.toBlob(r, 'image/'+fmt, q));
   const slug = (rec.userText||'obraz').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').split('-').slice(0,6).join('-') || 'obraz';
-  const name = `${slug}-${rec.num}${(crop||w)?'-'+ow+'x'+oh:''}.${fmt==='jpeg'?'jpg':fmt}`;
+  const ext = fmt==='jpeg'?'jpg':fmt;
+  if(name){ name = name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/\.(jpe?g|png|webp)$/,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') + '.' + ext; }
+  else name = `${slug}-${rec.num}${(crop||w)?'-'+ow+'x'+oh:''}.${ext}`;
+  return {blob, name, w: ow, h: oh};
+}
+async function download(rec, opts={}){
+  const {blob, name} = await render(rec, opts);
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
   toast('Pobrano '+name);
   return name;
+}
+async function uploadWp(rec, opts={}){
+  const site = ($('wpUrl').value||'').trim().replace(/\/+$/,''), user = ($('wpUser').value||'').trim(), pass = ($('wpPass').value||'').replace(/\s+/g,'');
+  if(!site || !user || !pass) throw new Error('Uzupełnij dane WordPressa w Ustawieniach (adres, użytkownik, hasło aplikacji).');
+  const {blob, name, w, h} = await render(rec, opts);
+  const r = await fetch(site + '/wp-json/wp/v2/media', { method:'POST', headers:{ 'Authorization':'Basic '+btoa(user+':'+pass), 'Content-Disposition':`attachment; filename="${name}"`, 'Content-Type': blob.type }, body: blob });
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error('WordPress: HTTP '+r.status+(j.message?' - '+j.message.replace(/<[^>]+>/g,''):''));
+  if(opts.alt){ try{ await fetch(site + '/wp-json/wp/v2/media/'+j.id, {method:'POST', headers:{'Authorization':'Basic '+btoa(user+':'+pass),'Content-Type':'application/json'}, body: JSON.stringify({alt_text: opts.alt})}); }catch(e){} }
+  rec.wp = (rec.wp||[]).concat([{id:j.id, url:j.source_url, name, w, h, ts:Date.now()}]); await dbPut(rec);
+  toast('Wysłano do WP: '+name);
+  return {id: j.id, url: j.source_url, name, w, h, kb: Math.round(blob.size/1024)};
 }
 
 /* ---------- komunikaty ---------- */
@@ -654,6 +687,8 @@ window.studio = {
   close: closeModal,
   async dataUrl(id, max=1024){ const r = await dbGet(id); if(!r) return null; const img = await loadImg(urlOf(r)); const k=Math.min(1,max/Math.max(r.w,r.h)); const c=document.createElement('canvas'); c.width=Math.round(r.w*k); c.height=Math.round(r.h*k); c.getContext('2d').drawImage(img,0,0,c.width,c.height); return c.toDataURL('image/jpeg',.85); },
   async download(id, opts){ const r = await dbGet(id); if(!r) throw new Error('Brak rekordu'); return download(r, opts||{}); },
+  async uploadWp(id, opts){ const r = await dbGet(id); if(!r) throw new Error('Brak rekordu'); return uploadWp(r, opts||{}); },
+  wpReady(){ return !!($('wpUrl').value.trim() && $('wpUser').value.trim() && $('wpPass').value.trim()); },
   async fav(id, on=true){ const r = await dbGet(id); if(r){ r.fav = on; await dbPut(r); renderHist(); } return !!r; }
 };
 }
